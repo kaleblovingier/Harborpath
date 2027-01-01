@@ -1,5 +1,6 @@
 import { h, clear, ext, tel, icon, announce, copyText } from '../dom.js';
 import { state, subscribe, setPersist, toggleSaved } from '../state.js';
+import { isDntActive, isTelemetryEnabled, isTelemetryExitDisabled, onTelemetryChange, setTelemetryConsent } from '../telemetry.js';
 import { MENTAL_HEALTH_FILTERS } from '../codes.js';
 import { treatmentFinder, healthCenterFinder } from '../components/finder.js';
 import { providerFinder } from '../components/providers.js';
@@ -224,8 +225,8 @@ export function homeView() {
           h('em', null, t('home.hero.emphasis', 'fits your life.'))),
         h('p', { class: 'lede' },
           t('home.hero.lede', {
-            text: 'Search licensed addiction treatment, clinical care navigation, medication guides, harm reduction tools, and low-cost health care near you. Free and private, with no sign-up, ads, or tracking.',
-            plain: 'Find help for drug or alcohol use, ways to stay safer, and low-cost health care near you. It is free and private. No sign-up, no ads, no tracking.',
+            text: 'Search licensed addiction treatment, clinical care navigation, medication guides, harm reduction tools, and low-cost health care near you. Free and private, with no sign-up or ads. Usage stats are optional and off by default.',
+            plain: 'Find help for drug or alcohol use, ways to stay safer, and low-cost health care near you. It is free and private. No sign-up, no ads. Usage stats are off unless you choose to share them.',
           })),
         h('div', { class: 'home-hero-links' },
           h('a', { class: 'btn btn-primary', href: '#/treatment' }, t('app.nav.treatment', 'Find treatment'), icon('chevron')),
@@ -278,7 +279,7 @@ export function homeView() {
         h('li', null, icon('ban'), h('h3', null, t('home.promise.nopaid.title', 'No paid placement')),
           p(t('home.promise.nopaid.body', 'No ads, sponsored listings, or referral fees. We never sell leads or route calls to a private call center.'))),
         h('li', null, icon('lock'), h('h3', null, t('home.promise.privacy.title', 'Private by design')),
-          p(t('home.promise.privacy.body', 'No accounts, cookies, analytics, or third-party scripts. Your location is rounded to about 1 km before it leaves your device, HarborPath’s code does not store your searches, and answers to the clinical tools stay in your browser’s memory.'))),
+          p(t('home.promise.privacy.body', 'No accounts, cookies, or third-party scripts. Usage stats are optional and off by default. Your location is rounded to about 1 km before it leaves your device, HarborPath’s code does not store your searches, and answers to the clinical tools stay in your browser’s memory.'))),
         h('li', null, icon('hand'), h('h3', null, t('home.promise.meet.title', 'Meets you where you are')),
           p(t('home.promise.meet.body', 'Whether you want to stop, cut back, start medication, or just stay safer tonight, there is something here for you.'))),
       ),
@@ -569,6 +570,47 @@ export function crisisView() {
 // platform's access logs can hold them with the visitor's IP address.
 const ISSUES_URL = 'https://github.com/kaleblovingier/Harborpath/issues';
 
+// ---------------------------------------------------------------- Optional usage stats
+function telemetryControlCard() {
+  const box = h('input', { type: 'checkbox', id: 'telemetry-toggle', 'aria-describedby': 'telemetry-description telemetry-status' });
+  const status = h('small', { id: 'telemetry-status', role: 'status', 'aria-live': 'polite' });
+
+  const refresh = () => {
+    const on = isTelemetryEnabled();
+    const blocked = isDntActive() || isTelemetryExitDisabled();
+    box.checked = on;
+    box.disabled = blocked;
+    status.textContent = isDntActive()
+      ? t('privacy.stats.signal', 'Usage stats are off because your browser sends Do Not Track or Global Privacy Control. This setting cannot be turned on while that signal is active.')
+      : on ? t('privacy.stats.on', 'Usage stats are on.') : t('privacy.stats.off', 'Usage stats are off.');
+  };
+  refresh();
+
+  box.addEventListener('change', () => {
+    const saved = setTelemetryConsent(box.checked === true);
+    refresh();
+    if (!saved && !isDntActive()) status.textContent = t('privacy.stats.failed', 'Your browser could not save this choice. Usage stats remain off on this page.');
+  });
+
+  let wasConnected = false;
+  const unsubscribe = onTelemetryChange(() => {
+    if (box.isConnected) wasConnected = true;
+    else if (wasConnected || document.getElementById('telemetry-toggle') !== box) {
+      // Drop listeners for views that were replaced.
+      unsubscribe();
+      return;
+    }
+    refresh();
+  });
+
+  return h('div', { class: 'card persist' },
+    h('label', { class: 'check' }, box,
+      h('span', null, t('privacy.stats.label', 'Share optional usage stats with HarborPath'),
+        h('small', { id: 'telemetry-description' }, t('privacy.stats.hint', 'Off by default. HarborPath works fully whether you turn this on or not. Turning it on sends no earlier activity.')),
+        status)),
+  );
+}
+
 export function privacyView() {
   return h('div', { class: 'view view-prose' },
     pageHeader(
@@ -577,8 +619,8 @@ export function privacyView() {
     ),
     section('collect', t('privacy.collect.title', 'What we collect'),
       ul([
-        [strong(t('privacy.collect.1.lead', 'No accounts, cookies, analytics, ads, or tracking pixels. ')),
-          t('privacy.collect.1.body', 'The site loads no third-party scripts, fonts, or maps.')],
+        [strong(t('privacy.collect.1.lead', 'No accounts, cookies, ads, or tracking pixels. ')),
+          t('privacy.collect.1.body', 'The site loads no third-party scripts, fonts, or maps. Usage stats are off unless you turn them on, as described below.')],
         [strong(t('privacy.collect.2.lead', 'Location is rounded. ')),
           t('privacy.collect.2.body', 'If you use your device’s location, it is rounded to about 1 km (0.01°) on your device before it is sent. A ZIP code or place name you type is sent to our server to look it up. HarborPath forwards treatment searches to SAMHSA’s FindTreatment.gov with a rounded location. Health center, VA, IHS, rural clinic, hospital, and ZIP lookups are answered on our own server.')],
         [strong(t('privacy.collect.3.lead', 'Our code does not log your searches. ')),
@@ -586,12 +628,37 @@ export function privacyView() {
         [strong(t('privacy.collect.4.lead', 'Clinical tools & saved places stay on your device. ')),
           t('privacy.collect.4.body', 'Your answers in the ASAM Care Navigator and Personal Safety Plan are kept in your browser’s memory and are not sent to our server. If you then search for treatment, only that search (a rounded location and service filters) is sent. Saved places stay in memory unless you choose to keep them on this device.')],
       ])),
+    section('usage-stats', t('privacy.stats.title', 'Optional usage stats'),
+      telemetryControlCard(),
+      p(t('privacy.stats.intro', 'HarborPath does not send usage stats unless you turn on the checkbox above. Only after you opt in, your browser sends each new event to HarborPath’s own server, where an operator can see counts and recent events to learn which pages and help lines are used. The pages and help lines you use can reveal sensitive health information.')),
+      h('h3', null, t('privacy.stats.fields.title', 'What is collected only if you opt in')),
+      ul([
+        t('privacy.stats.type', 'type: the kind of event: a page visit (pageview), a click on a phone link for a help line (hotline), or use of a tool (tool).'),
+        t('privacy.stats.path', 'path: for page visits, the name of the page you open, such as home or overdose. The part of the address after a ? is not included.'),
+        t('privacy.stats.labelField', 'label: for help-line clicks, which help line or phone number group you clicked (for example, 988, 911, or poison control); for tools, the tool’s identifier.'),
+        t('privacy.stats.lang', 'lang: the language of the app (English or Spanish).'),
+        t('privacy.stats.platform', 'platform: a general device category: desktop, mobile web browser, installed app on iPhone or iPad, or another installed app.'),
+        t('privacy.stats.consent', 'consent: a yes value showing that you turned usage stats on.'),
+      ]),
+      p(t('privacy.stats.network', 'Like every web request, these events also reach HarborPath’s server and hosting provider with your IP address and browser type. The usage stats code does not record either one. Searches are separate from usage stats and work as described above.')),
+      h('h3', null, t('privacy.stats.never.title', 'What usage stats never collect')),
+      ul([
+        t('privacy.stats.never.identifiers', 'Your name, email address, phone number, account, or any user or device identifier.'),
+        t('privacy.stats.never.search', 'Your search terms, ZIP code, location, or service filters.'),
+        t('privacy.stats.never.clinical', 'Your answers in clinical tools, assessments, or safety plans, or your saved places.'),
+      ]),
+      p(t('privacy.stats.never.third', 'HarborPath does not send these stats to advertisers, data brokers, or other third parties.')),
+      h('h3', null, t('privacy.stats.retention.title', 'How long usage stats are kept')),
+      p(t('privacy.stats.retention', 'HarborPath keeps usage stats only in server memory and does not write them to files or a database. The server adds the time each event arrived. Only the 30 most recent individual events are kept, and older ones are removed as new ones arrive. Hourly counts keep only the 24 most recent hours that had activity. Total counts remain until the server process stops or restarts, or an operator resets the stats; there is no fixed time limit for those totals. Hosting provider access logs follow the host’s own retention policy.')),
+      h('h3', null, t('privacy.stats.turnoff.title', 'How to turn usage stats off')),
+      p(t('privacy.stats.turnoff', 'Return to this Privacy page, linked at the bottom of every page, and uncheck “Share optional usage stats with HarborPath.” Sending stops immediately and any events still waiting in your browser are discarded. Events already received by the server remain for the period described above. Your choice is saved only in this browser’s local storage and applies to your next visits. Quick exit erases it, which turns usage stats off again.')),
+      p(t('privacy.stats.dnt', 'If your browser sends Do Not Track or Global Privacy Control, HarborPath keeps usage stats off and cancels any earlier opt-in when it detects that signal. The server also discards usage stats sent without your consent or with either of these browser signals.'))),
     section('outbound', t('privacy.outbound.title', 'When you leave HarborPath'),
       p(t('privacy.outbound.body', 'Links to other sites open in a new tab without telling that site you came from HarborPath. Those sites, including map links for directions, have their own privacy practices.'))),
     section('safety', t('privacy.safety.title', 'Staying safe on a shared device'),
       ul([
         [strong(t('privacy.safety.1.lead', 'Quick exit: ')),
-          t('privacy.safety.1.body', 'press the Quick exit button or the Escape key twice. HarborPath erases what it stored in this browser (its memory, local storage, saved places, language preference, and any offline copy) and replaces this page with a weather site. It cannot erase your browser history, anything you copied to the clipboard, or files you downloaded or printed.')],
+          t('privacy.safety.1.body', 'press the Quick exit button or the Escape key twice. HarborPath erases what it stored in this browser (its memory, local storage, saved places, language preference, usage stats choice, and any offline copy) and replaces this page with a weather site. It cannot erase your browser history, anything you copied to the clipboard, or files you downloaded or printed.')],
         t('privacy.safety.2', 'HarborPath keeps a single entry in your browser’s back history, so pressing Back after a quick exit does not return here.'),
         t('privacy.safety.filters', 'Search filters, such as a type of service, are kept out of the address bar. The name of the page you are on, such as “Find treatment,” can still appear in your history.'),
         t('privacy.safety.3', 'Your browser may still show HarborPath in its history list. For more privacy, use a private or incognito window, or clear your history afterward.'),
@@ -608,18 +675,20 @@ export function privacyView() {
           t('privacy.chd.server.body', 'the ZIP code or place name you type, or your location rounded to about 1 km on your device, plus the search distance and any service filters you choose (for example, buprenorphine or pregnancy services). Like every website, our server also receives your IP address and browser type with each request. Searches are held only in server memory: rounded searches in a cache for up to an hour, and IP addresses in a rate limiter, usually for about a minute, to prevent abuse.')],
         [strong(t('privacy.chd.samhsa.lead', 'Shared with SAMHSA’s FindTreatment.gov: ')),
           t('privacy.chd.samhsa.body', 'for treatment searches, our server sends the rounded location and service filters to FindTreatment.gov, the federal directory run by SAMHSA. Your IP address and browser details are not forwarded.')],
+        [strong(t('privacy.chd.stats.lead', 'Sent only if you opt in to usage stats: ')),
+          t('privacy.chd.stats.body', 'the pages you open, help-line phone links you click, tools you use, the app language, and a general device category, as described under Optional usage stats above.')],
         [strong(t('privacy.chd.host.lead', 'Kept by our hosting provider: ')),
           t('privacy.chd.host.body', 'HarborPath runs on a hosting platform (for example, Vercel). Because searches are sent as part of the web address, the host’s standard access logs may record them together with your IP address. HarborPath does not control those logs. They are kept under the host’s own retention policy.')],
         [strong(t('privacy.chd.device.lead', 'Kept on your device: ')),
-          t('privacy.chd.device.body', 'your language choice and, only if you turn them on, your saved list and an offline copy of the site. Quick exit erases these.')],
+          t('privacy.chd.device.body', 'your language choice, your choice about optional usage stats if you made one, and, only if you turn them on, your saved list and an offline copy of the site. Quick exit erases these.')],
       ]),
       h('h3', null, t('privacy.chd.purpose.title', 'Why it is used')),
-      p(t('privacy.chd.purpose.body', 'Only to answer the search you asked for, keep the service running, and protect it from abuse.')),
+      p(t('privacy.chd.purpose.body', 'To answer the search you asked for, keep the service running, and protect it from abuse. If you opt in to usage stats, those stats are also used to understand which pages and help lines are used.')),
       h('h3', null, t('privacy.chd.share.title', 'Selling and sharing')),
       ul([
         t('privacy.chd.share.sell', 'HarborPath does not sell consumer health data or any other data.'),
-        t('privacy.chd.share.ads', 'HarborPath does not share data with advertisers or data brokers. There are no ads, analytics, tracking pixels, or third-party scripts.'),
-        t('privacy.chd.share.only', 'Data goes only to the places listed above, and only to provide the search you asked for.'),
+        t('privacy.chd.share.ads', 'HarborPath does not share data with advertisers or data brokers. There are no ads, third-party analytics, tracking pixels, or third-party scripts. HarborPath’s own usage stats are optional and off by default.'),
+        t('privacy.chd.share.only', 'Data goes only to the places listed in this notice, and only for the purposes described here.'),
       ]),
       h('h3', null, t('privacy.chd.rights.title', 'Access and deletion requests')),
       p(t('privacy.chd.rights.body', 'You can ask what data HarborPath has about you, or ask for it to be deleted. Because HarborPath keeps no accounts and no stored records about individuals, there is normally nothing linked to you to look up or delete. Searches held in server memory expire within an hour. Hosting provider access logs are kept under the host’s retention policy. To erase what HarborPath stored in this browser, use Quick exit.')),

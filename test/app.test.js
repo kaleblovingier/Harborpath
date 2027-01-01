@@ -172,8 +172,12 @@ test('nearby-summary aggregates local multi-network counts, nearest sites, and s
 });
 
 test('non-GET methods are rejected', async () => {
-  const res = await fetch(`${base}/api/geocode?q=x`, { method: 'POST' });
+  // Search routes accept POST with a JSON body (see privacy-url-params.test.js);
+  // other methods, and POST on routes without search details, are still rejected.
+  const res = await fetch(`${base}/api/geocode?q=x`, { method: 'PUT' });
   assert.equal(res.status, 405);
+  const meta = await fetch(`${base}/api/meta`, { method: 'POST' });
+  assert.equal(meta.status, 405);
 });
 
 test('rate limiting kicks in', async () => {

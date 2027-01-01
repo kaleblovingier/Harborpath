@@ -51,7 +51,7 @@ export const PARTNERSHIP_STANDARDS = Object.freeze([
     title: 'Zero Third-Party Telemetry & No Tracking Cookies',
     titleEs: 'Cero Telemetría de Terceros y Sin Cookies de Seguimiento',
     desc: 'HarborPath embedded widgets will never set cookies, fingerprint browser clients, or track visitors across websites. HIPAA and 42 CFR Part 2 compliant by design.',
-    descEs: 'Los widgets integrados de HarborPath nunca instalarán cookies, rastrearán navegadores ni registrarán visitas. Cumplimiento estricto de HIPAA y 42 CFR Parte 2.',
+    descEs: 'Los widgets integrados de HarborPath nunca instalarán cookies, no identificarán navegadores mediante huellas digitales ni rastrearán a los visitantes entre sitios web. Cumplimiento estricto de HIPAA y 42 CFR Parte 2.',
   },
   {
     title: 'Iframe Sandbox Isolation & Content Security Policy',
@@ -316,7 +316,7 @@ function renderMockWidget(state, isEs) {
     h('div', { class: 'mock-head' },
       h('strong', null, isEs ? 'Buscar Atención en Adicciones y Salud Mental' : 'Find Addiction & Mental Health Care'),
     ),
-    h('p', { class: 'fine' }, isEs ? 'Búsqueda privada y gratuita basada en registros oficiales de SAMHSA y HRSA. Sin anuncios ni rastreo.' : 'Free, private search powered by official SAMHSA and HRSA registries. Zero tracking.'),
+    h('p', { class: 'fine' }, isEs ? 'Búsqueda privada y gratuita basada en registros oficiales de SAMHSA y HRSA. Sin anuncios. Estadísticas de uso opcionales y desactivadas por defecto.' : 'Free, private search powered by official SAMHSA and HRSA registries. Optional usage stats are off by default.'),
     h('div', { class: 'location-row mock-search-row' },
       h('input', {
         type: 'text',

@@ -447,7 +447,7 @@ export function chronicPainView() {
   // Header
   const header = h('header', { class: 'view-header' },
     h('h1', null, t('pain.title', 'Chronic Pain, Buprenorphine Analgesia & Sedative Deprescribing')),
-    h('p', { class: 'lead' }, t('pain.lead', 'Evidence-based guidance on pain management, buprenorphine split-dosing, and safe Ashton benzodiazepine tapering. Zero tracking, zero storage.'))
+    h('p', { class: 'lead' }, t('pain.lead', 'Evidence-based guidance on pain management, buprenorphine split-dosing, and safe Ashton benzodiazepine tapering. Your answers are not saved or sent.'))
   );
   container.append(header);
 

@@ -573,8 +573,8 @@ export function formatOlderAdultSummaryText(plan, lang = 'en') {
       ? 'PLAN CLÍNICO DE ADULTOS MAYORES Y BENEFICIOS MEDICARE SUD - HARBORPATH'
       : 'OLDER ADULTS & MEDICARE SUD CLINICAL CARE PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Edad del paciente' : 'Patient Age'}: ${plan.inputs.numericAge} ${isEs ? 'años' : 'years'}`,

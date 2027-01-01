@@ -1,7 +1,7 @@
 // Client for HarborPath's state and territory endpoints. Like api.js, every
 // request goes to HarborPath's own origin with coordinates rounded to about
 // 1 km. Answers are cached in memory for this page view only.
-import { ApiError, round2, jsonHeaders } from './api.js';
+import { ApiError, round2, jsonHeaders, postJson } from './api.js';
 
 async function getJson(path, params, signal) {
   const qs = new URLSearchParams();
@@ -32,13 +32,13 @@ function cached(key, load) {
 
 export const regionsApi = {
   states: () => cached('states', () => getJson('/api/states')),
-  state: (code) => cached(`state:${code}`, () => getJson('/api/state', { code })),
+  state: (code) => cached(`state:${code}`, () => postJson('/api/state', { code })),
   regionAt: ({ lat, lng }) => {
     const p = { lat: round2(lat), lng: round2(lng) };
-    return cached(`region:${p.lat},${p.lng}`, () => getJson('/api/region', p));
+    return cached(`region:${p.lat},${p.lng}`, () => postJson('/api/region', p));
   },
   telehealth: ({ state, lat, lng, kind, codes = [], page = 1 }, signal) =>
-    getJson('/api/telehealth', {
+    postJson('/api/telehealth', {
       state,
       lat: lat === undefined || lat === null ? null : round2(lat),
       lng: lng === undefined || lng === null ? null : round2(lng),

@@ -390,8 +390,8 @@ export function formatWoundSummaryText(plan, lang = 'en') {
       ? 'PLAN DE CUIDADO DE HERIDAS E INFECCIONES - HARBORPATH'
       : 'WOUND CARE & INFECTIOUS DISEASE CLINICAL PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Nivel de urgencia' : 'Urgency Tier'}: ${plan.emergencyStatus.toUpperCase()}`,

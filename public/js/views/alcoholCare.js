@@ -372,7 +372,7 @@ export function alcoholCareView() {
   // Header
   const header = h('header', { class: 'view-header' },
     h('h1', null, t('alcohol.title', 'Alcohol Care, Medical Withdrawal & MAUD Specialist')),
-    h('p', { class: 'lead' }, t('alcohol.lead', 'Evidence-based guidance on alcohol withdrawal risk stratification (PAWSS), Wernicke prevention, and FDA-approved medications (MAUD). Zero tracking, zero storage.'))
+    h('p', { class: 'lead' }, t('alcohol.lead', 'Evidence-based guidance on alcohol withdrawal risk stratification (PAWSS), Wernicke prevention, and FDA-approved medications (MAUD). Your answers are not saved or sent.'))
   );
   container.append(header);
 

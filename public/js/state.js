@@ -5,7 +5,16 @@
 import { STORAGE_KEY as LANG_KEY } from './i18n.js';
 import { wipeOfflineCopy } from './offline.js';
 
-const KEYS = { persist: 'hp:persist', saved: 'hp:saved', lang: LANG_KEY };
+export const TELEMETRY_CONSENT_KEY = 'hp:telemetry-consent';
+const KEYS = { persist: 'hp:persist', saved: 'hp:saved', lang: LANG_KEY, telemetry: TELEMETRY_CONSENT_KEY };
+// Consent for optional usage stats. These throw when storage is unavailable so
+// the telemetry module can fail closed.
+export const telemetryConsentStorage = {
+  get() { return localStorage.getItem(TELEMETRY_CONSENT_KEY); },
+  set(value) { localStorage.setItem(TELEMETRY_CONSENT_KEY, value); },
+  remove() { localStorage.removeItem(TELEMETRY_CONSENT_KEY); },
+};
+
 const listeners = new Set();
 
 function safeGet(key) {

@@ -42,7 +42,7 @@ test('public/index.html includes viewport-fit=cover and iOS standalone meta tags
   assert.match(html, /<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">/);
   assert.match(html, /<meta name="apple-mobile-web-app-title" content="HarborPath">/);
   assert.match(html, /<meta name="format-detection" content="telephone=no">/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\/favicon\.svg">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180">/);
 });
 
 test('public/styles.css implements safe-area-inset variables for iOS and Android', () => {

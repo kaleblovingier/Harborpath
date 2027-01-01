@@ -312,8 +312,8 @@ export function formatRuralHealthSummaryText(plan, lang = 'en') {
       ? 'PLAN DE SALUD RURAL Y ACCESO A TRANSPORTE - HARBORPATH'
       : 'RURAL & FRONTIER HEALTH CARE ACCESS PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Tipo de comunidad' : 'Community Type'}: ${plan.inputs.countyType.toUpperCase()}`,

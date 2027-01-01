@@ -276,8 +276,8 @@ export function formatStreetMedicineSummaryText(plan, lang = 'en') {
       ? 'PLAN DE MEDICINA CALLEJERA Y DERECHOS PARA PERSONAS SIN HOGAR - HARBORPATH'
       : 'STREET MEDICINE & UNHOUSED CARE ACCESS PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Situación de vivienda' : 'Living Situation'}: ${plan.inputs.livingSituation}`,
