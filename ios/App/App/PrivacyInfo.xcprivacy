@@ -3,13 +3,26 @@
 <plist version="1.0">
 <dict>
 	<!-- Apple Privacy Manifest (Mandatory for App Store Submissions) -->
-	<!-- HarborPath Privacy Invariant: ZERO tracking, ZERO data collected, ZERO tracking domains. -->
+	<!-- HarborPath Privacy Invariant: No tracking, no tracking domains, no third-party analytics. Optional first-party usage stats are off by default and are sent only to HarborPath if the user opts in. -->
 	<key>NSPrivacyTracking</key>
 	<false/>
 	<key>NSPrivacyTrackingDomains</key>
 	<array/>
 	<key>NSPrivacyCollectedDataTypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array/>
 </dict>

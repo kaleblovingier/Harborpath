@@ -798,8 +798,8 @@ export function formatReentrySummaryText(plan, lang = 'en') {
       ? 'GUÍA CLÍNICA Y LEGAL DE REINGRESO PENITENCIARIO - HARBORPATH'
       : 'INCARCERATION REENTRY CLINICAL & LEGAL CARE PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia ephemera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia ephemera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Estado evaluado' : 'Jurisdiction'}: ${plan.waiver ? (isEs ? plan.waiver.name.es : plan.waiver.name.en) : 'N/A'}`,

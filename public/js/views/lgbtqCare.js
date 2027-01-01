@@ -401,8 +401,8 @@ export function formatLgbtqSummaryText(plan, lang = 'en') {
       ? 'PLAN CLÍNICO Y DE REDUCCIÓN DE DAÑOS LGBTQ+ - HARBORPATH'
       : 'LGBTQ+ & GENDER-AFFIRMING CLINICAL CARE PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Identidad de género' : 'Affirmed Identity'}: ${plan.inputs.genderIdentity}`,

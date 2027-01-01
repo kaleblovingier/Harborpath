@@ -491,8 +491,8 @@ export function formatRecoveryCapitalSummaryText(plan, lang = 'en') {
       ? 'ÍNDICE DE CAPITAL DE RECUPERACIÓN (BARC-10) - HARBORPATH'
       : 'RECOVERY CAPITAL INDEX & STRENGTHS ASSESSMENT (BARC-10) - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Puntuación Total' : 'Total BARC-10 Score'}: ${sr.totalScore} / ${sr.maxPossibleScore}`,

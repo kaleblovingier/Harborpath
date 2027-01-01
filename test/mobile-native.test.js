@@ -42,7 +42,7 @@ test('public/index.html includes viewport-fit=cover and iOS standalone meta tags
   assert.match(html, /<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">/);
   assert.match(html, /<meta name="apple-mobile-web-app-title" content="HarborPath">/);
   assert.match(html, /<meta name="format-detection" content="telephone=no">/);
-  assert.match(html, /<link rel="apple-touch-icon" href="\/favicon\.svg">/);
+  assert.match(html, /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png" sizes="180x180">/);
 });
 
 test('public/styles.css implements safe-area-inset variables for iOS and Android', () => {
@@ -132,5 +132,5 @@ test('iOS native scaffolding enforces Apple privacy manifest and emergency 3D to
   // Apple Privacy Manifest (mandatory in 2024+)
   const privacyPlist = fs.readFileSync(path.resolve('ios/App/App/PrivacyInfo.xcprivacy'), 'utf8');
   assert.match(privacyPlist, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
-  assert.match(privacyPlist, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
+  assert.match(privacyPlist, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array>\s*<dict>\s*<key>NSPrivacyCollectedDataType<\/key>\s*<string>NSPrivacyCollectedDataTypeProductInteraction<\/string>\s*<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<false\/>\s*<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<false\/>\s*<key>NSPrivacyCollectedDataTypePurposes<\/key>\s*<array>\s*<string>NSPrivacyCollectedDataTypePurposeAnalytics<\/string>\s*<\/array>\s*<\/dict>\s*<\/array>/);
 });

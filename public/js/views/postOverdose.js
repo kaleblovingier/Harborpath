@@ -242,7 +242,7 @@ export function formatPostOverdoseSummaryText(state, lang = 'en') {
       : 'POST-OVERDOSE CLINICAL RESPONSE & SURVIVORSHIP PLAN',
     isEs
       ? 'Apoyo de Decisión en Memoria RAM - Sin Registro de Datos Personales'
-      : 'In-RAM Ephemeral Decision Support - Zero Tracking',
+      : 'In-RAM Ephemeral Decision Support - Answers Not Sent',
     divider,
     '',
     `${isEs ? 'Nivel de Riesgo Evaluado:' : 'Evaluated Risk Level:'} ${result.riskLevel}`,

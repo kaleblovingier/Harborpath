@@ -11,7 +11,7 @@ const CACHE_PREFIX = 'harborpath-offline';
 // any of them changes this name, so the new copy is saved as a whole beside the
 // old one and swapped in at activation. Kept current by `npm run stamp:sw`
 // (scripts/build-check.mjs fails while it is stale).
-const BUILD = 'c7b680af68be';
+const BUILD = '0f8d3846c2e2';
 const CACHE_NAME = `${CACHE_PREFIX}-${BUILD}`;
 // Shell requests wait this long for the network before a saved copy is used,
 // so overdose steps open promptly on a weak or captive connection.
@@ -75,7 +75,6 @@ const APP_SHELL = [
   '/js/views/rightsAndSafetyPlan.js',
   '/js/views/choosingCare.js',
   '/js/views/states.js',
-  '/js/views/health.js',
   '/js/views/navigatorHandoff.js',
   '/js/views/territoryEquity.js',
   '/js/views/insuranceHelpers.js',
@@ -96,6 +95,12 @@ const APP_SHELL = [
 // background after activation so they never delay or break install, and
 // cached on first online visit by the fetch handler below.
 const ELECTIVE_SHELL = [
+  '/js/views/health.js',
+  '/icon-192.png',
+  '/icon-512.png',
+  '/icon-maskable-192.png',
+  '/icon-maskable-512.png',
+  '/apple-touch-icon.png',
   '/css/elective.css',
   '/css/care.css',
   '/js/views/tools.js',

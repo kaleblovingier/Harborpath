@@ -1547,7 +1547,7 @@ export function formatAdolescentSummaryText(state = getAdolescentState()) {
       : 'HARBORPATH: ADOLESCENT & YOUTH SUBSTANCE USE CARE & LEGAL RIGHTS GUIDE'
   );
   lines.push('================================================================================');
-  lines.push(tr('Session Mode: 100% Ephemeral In-RAM (Zero Tracking, Zero Storage)', 'Modo de Sesion: 100% Efimero en Memoria RAM (Sin Rastreo, Sin Almacenamiento)'));
+  lines.push(tr('Session Mode: 100% Ephemeral In-RAM (Answers Not Sent, Zero Storage)', 'Modo de Sesion: 100% Efimero en Memoria RAM (Respuestas no enviadas, Sin Almacenamiento)'));
   lines.push(tr(`Target Patient Profile: Age ${state.inputs.age} | State Jurisdiction: ${state.inputs.state}`, `Perfil Evaluado: Edad ${state.inputs.age} | Jurisdiccion Estatal: ${state.inputs.state}`));
   lines.push('');
 
@@ -1749,8 +1749,8 @@ export function adolescentCareView({ query } = {}) {
     const privacyBanner = h('div', { class: 'callout callout-info adolescent-privacy-banner' },
       h('p', { class: 'callout-title' }, icon('shield'), tr('In-RAM Ephemeral Decision Support', 'Herramienta en Memoria RAM Efímera')),
       h('p', null, tr(
-        'HarborPath does not track you, does not use tracking cookies, and answers are held in temporary browser memory only. Your selected age, state, and answers clear when you close or refresh this tab.',
-        'HarborPath no rastrea a los usuarios, no usa cookies de rastreo y sus respuestas se mantienen solo en la memoria temporal del navegador. Sus datos se limpian al cerrar o actualizar la pestaña.'
+        'HarborPath does not use tracking cookies, sends usage stats only if you opt in, and holds your answers in temporary browser memory only. Your selected age, state, and answers clear when you close or refresh this tab.',
+        'HarborPath no usa cookies de rastreo, envía estadísticas de uso solo si usted acepta y mantiene sus respuestas solo en la memoria temporal del navegador. Sus datos se limpian al cerrar o actualizar la pestaña.'
       ))
     );
 

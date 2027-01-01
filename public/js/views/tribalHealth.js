@@ -438,8 +438,8 @@ export function formatTribalHealthSummaryText(plan, lang = 'en') {
       ? 'PLAN DE SALUD INDÍGENA Y TRIBAL (IHS / 638 / TÍTULO V) - HARBORPATH'
       : 'INDIGENOUS & TRIBAL HEALTH CARE PLAN (IHS / 638 / TITLE V) - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Afiliación declarada' : 'Tribal Affiliation'}: ${plan.inputs.affiliation}`,

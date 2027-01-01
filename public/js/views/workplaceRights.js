@@ -399,8 +399,8 @@ export function formatWorkplaceSummaryText(plan, lang = 'en') {
       ? 'EVALUACIÓN DE DERECHOS LABORALES, FMLA Y ADA - HARBORPATH'
       : 'WORKPLACE RIGHTS, FMLA & ADA EVALUATION - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Elegibilidad FMLA' : 'FMLA Status'}: ${plan.fmla.isQualified ? (isEs ? 'ELEGIBLE (Hasta 12 semanas con protección laboral)' : 'QUALIFIED (Up to 12 weeks job-protected leave)') : (isEs ? 'NO ELEGIBLE FMLA (Consulte Ajustes Razonables ADA)' : 'NOT FMLA QUALIFIED (Use ADA Reasonable Accommodation)')}`,

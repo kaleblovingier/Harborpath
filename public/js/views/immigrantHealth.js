@@ -255,7 +255,7 @@ export function formatImmigrantSummaryText(state, lang = 'en') {
       : 'IMMIGRANT HEALTH RIGHTS & LANGUAGE ACCESS CLINICAL GUIDE',
     isEs
       ? 'Apoyo de Decisión en Memoria RAM - Sin Registro de Datos Personales'
-      : 'In-RAM Ephemeral Decision Support - Zero Tracking',
+      : 'In-RAM Ephemeral Decision Support - Answers Not Sent',
     divider,
     ''
   ];

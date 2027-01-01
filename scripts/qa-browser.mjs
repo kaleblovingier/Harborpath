@@ -73,8 +73,8 @@ try {
       contentType: 'text/javascript',
       body: axeSource,
     }));
-    await page.route(/\/api\/treatment\?/, (route) => route.fulfill({ json: treatmentFixture }));
-    await page.route(/\/api\/geocode\?/, (route) => route.fulfill({ json: {
+    await page.route(/\/api\/treatment(?:\?|$)/, (route) => route.fulfill({ json: treatmentFixture }));
+    await page.route(/\/api\/geocode(?:\?|$)/, (route) => route.fulfill({ json: {
       results: [{ label: '98225, Bellingham, WA', state: 'WA', lat: 48.75, lng: -122.48, kind: 'zip' }],
     } }));
     const pageErrors = [];

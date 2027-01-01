@@ -862,8 +862,8 @@ function renderCalculatorTab(localState, isEs, reRender) {
   const formCard = h('div', { class: 'card input-card' });
   formCard.appendChild(h('h2', null, isEs ? '1. Ingrese su Pauta Actual de Benzodiazepina / Fármaco Z' : '1. Enter Current Benzodiazepine or Z-Drug Regimen'));
   formCard.appendChild(h('p', null, isEs
-    ? 'Toda la información permanece exclusivamente en la memoria RAM de su dispositivo. Nada se almacena ni se transmite por internet.'
-    : 'All calculations occur in ephemeral memory on your device. Zero data is stored, tracked, or transmitted.'));
+    ? 'Todos los cálculos permanecen exclusivamente en la memoria RAM de su dispositivo. Los datos de sus cálculos no se almacenan ni se transmiten por internet.'
+    : 'All calculations occur in ephemeral memory on your device. Your calculation data is not stored or transmitted.'));
 
   const grid = h('div', { class: 'form-grid-responsive' });
 

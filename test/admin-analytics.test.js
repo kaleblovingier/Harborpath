@@ -115,7 +115,7 @@ describe('Analytics & Operator Telemetry Suite', () => {
         headers: { 'content-type': 'application/json' },
         on(event, cb) {
           if (event === 'data') {
-            cb(Buffer.from(JSON.stringify({ type: 'pageview', path: 'pediatric-exposures', lang: 'en', platform: 'desktop' })));
+            cb(Buffer.from(JSON.stringify({ type: 'pageview', path: 'pediatric-exposures', lang: 'en', platform: 'desktop', consent: true })));
           }
           if (event === 'end') cb();
         },

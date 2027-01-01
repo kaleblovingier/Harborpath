@@ -44,8 +44,11 @@ export function getAdminState() {
 /** Fetch latest metrics from the server using the stored admin key. */
 async function fetchMetrics(key) {
   try {
-    const res = await fetch(`/api/admin/metrics?key=${encodeURIComponent(key)}`, {
+    // The operator key goes only in the Authorization header, never in the
+    // URL, where hosting access logs and browser history could keep it.
+    const res = await fetch('/api/admin/metrics', {
       method: 'GET',
+      cache: 'no-store',
       headers: {
         'Accept': 'application/json',
         'Authorization': `Bearer ${key}`,
@@ -392,7 +395,11 @@ function renderDashboard(container) {
   const resetBtn = h('button', { type: 'button', class: 'button button-danger' }, 'Reset Metrics');
   resetBtn.addEventListener('click', async () => {
     if (confirm('Are you sure you want to reset all aggregate telemetry counters to zero?')) {
-      await fetch(`/api/admin/metrics/reset?key=${encodeURIComponent(currentAdminKey)}`, { method: 'POST' });
+      await fetch('/api/admin/metrics/reset', {
+        method: 'POST',
+        cache: 'no-store',
+        headers: { 'Authorization': `Bearer ${currentAdminKey}` },
+      });
       await fetchMetrics(currentAdminKey);
       renderDashboard(container);
     }
@@ -416,11 +423,8 @@ export function adminMetricsView({ query } = {}) {
   const mainPanel = h('div', { class: 'admin-main-panel' });
   container.append(mainPanel);
 
-  // If key passed in query (?key=...), attempt auto-login
-  const queryKey = query?.get?.('key');
-  if (queryKey && !currentAdminKey) {
-    currentAdminKey = queryKey;
-  }
+  // A key placed in the page URL is never used: it would sit in browser
+  // history and could be shared by accident. The operator types the key in.
 
   if (currentAdminKey) {
     fetchMetrics(currentAdminKey).then((data) => {

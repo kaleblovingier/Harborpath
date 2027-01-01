@@ -306,8 +306,8 @@ export function formatDisabilitySummaryText(plan, lang = 'en') {
       ? 'PLAN DE ACCESIBILIDAD, NEURODIVERSIDAD Y DOLOR CRÓNICO - HARBORPATH'
       : 'ACCESSIBLE CARE, NEURODIVERSITY & CHRONIC PAIN PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Discapacidades reportadas' : 'Reported Accommodations'}: ${plan.inputs.disabilityTypes.join(', ') || (isEs ? 'Ninguna' : 'None')}`,

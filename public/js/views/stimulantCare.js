@@ -227,7 +227,7 @@ export function formatStimulantSummaryText(state, lang = 'en') {
       : 'STIMULANT CARE, OVERAMPING & HARM REDUCTION CLINICAL PLAN',
     isEs
       ? 'Apoyo de Decisión en Memoria RAM - Sin Registro de Datos Personales'
-      : 'In-RAM Ephemeral Decision Support - Zero Tracking',
+      : 'In-RAM Ephemeral Decision Support - Answers Not Sent',
     divider,
     '',
     `${isEs ? 'Nivel de Urgencia Evaluado:' : 'Evaluated Urgency Level:'} ${result.urgencyLevel}`,
@@ -305,7 +305,7 @@ export function stimulantCareView(containerOrOptions = {}) {
         icon('lock', { class: 'privacy-icon', 'aria-hidden': 'true' }),
         h('span', {}, isEs
           ? 'Herramienta en memoria RAM. Ninguna respuesta se registra ni se comparte.'
-          : 'In-RAM ephemeral tool. Zero tracking or storage.'
+          : 'In-RAM ephemeral tool. Your answers are not saved or sent.'
         )
       ])
     ]);

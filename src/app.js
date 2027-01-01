@@ -361,6 +361,52 @@ export function createApp({
     return loc;
   }
 
+  // Search routes that accept the same parameters in a POST JSON body, so a
+  // visitor's location and health-service filters stay out of request URLs
+  // (and out of hosting access logs). GET stays available for older clients
+  // and the smoke/bench scripts; the web app sends POST only.
+  const POST_SEARCH_ROUTES = new Set([
+    '/api/geocode',
+    '/api/region',
+    '/api/state',
+    '/api/telehealth',
+    '/api/treatment',
+    '/api/health-centers',
+    '/api/virtual-providers',
+    '/api/providers',
+    '/api/nearby-summary',
+  ]);
+
+  /** Turn a POST JSON object into the same URLSearchParams shape GET uses. */
+  function paramsFromJsonBody(body) {
+    if (body === null || typeof body !== 'object' || Array.isArray(body)) {
+      throw new InputError('Send search details as a JSON object.');
+    }
+    const out = new URLSearchParams();
+    for (const [name, value] of Object.entries(body)) {
+      if (value === null || value === undefined || value === '') continue;
+      if (Array.isArray(value)) {
+        if (value.some((v) => v !== null && typeof v === 'object')) {
+          throw new InputError('Search fields must be text, numbers, or lists of them.');
+        }
+        out.set(name, value.filter((v) => v !== null && v !== undefined).map(String).join(','));
+      } else if (typeof value === 'object') {
+        throw new InputError('Search fields must be text, numbers, or lists of them.');
+      } else {
+        out.set(name, String(value));
+      }
+    }
+    return out;
+  }
+
+  /** The operator key from the Authorization Bearer header, or null. */
+  function bearerKey(req) {
+    const authHeader = req.headers['authorization'];
+    if (typeof authHeader !== 'string') return null;
+    const match = /^Bearer\s+(\S.*)$/i.exec(authHeader.trim());
+    return match ? match[1].trim() : null;
+  }
+
   function readJsonBody(req, maxBytes = 2048) {
     return new Promise((resolve, reject) => {
       let raw = '';
@@ -391,7 +437,22 @@ export function createApp({
         'Retry-After': String(limiter.retryAfterSeconds()),
       });
     }
-    const { cleanParams: params } = sanitizeSearchParams(url.pathname, url.searchParams);
+    let rawParams = url.searchParams;
+    if (req.method === 'POST' && POST_SEARCH_ROUTES.has(url.pathname)) {
+      // A POST that also carries a query string would put the details back in
+      // the URL, so refuse it rather than silently reading either side.
+      if (url.search) {
+        return json(req, res, 400, { error: 'Send search details in the request body, not the URL.' });
+      }
+      try {
+        rawParams = paramsFromJsonBody(await readJsonBody(req, 4096));
+      } catch (err) {
+        if (err instanceof InputError) return json(req, res, 400, { error: err.message });
+        throw err;
+      }
+    }
+    // Same allowlist and PII scrubbing for GET query strings and POST bodies.
+    const { cleanParams: params } = sanitizeSearchParams(url.pathname, rawParams);
     try {
       switch (url.pathname) {
         case '/api/meta':
@@ -443,13 +504,23 @@ export function createApp({
             return res.end();
           }
           const eventData = await readJsonBody(req);
+          const dnt = req.headers?.['dnt'];
+          const privacySignal = String(req.headers?.['sec-gpc'] ?? '') === '1' || dnt === '1' || dnt === 'yes';
+          if (!eventData || typeof eventData !== 'object' || Array.isArray(eventData) ||
+              eventData.consent !== true || privacySignal) {
+            return json(req, res, 403, { ok: false, error: 'Usage stats require opt-in and are disabled by browser privacy signals.' });
+          }
           analyticsStore.recordEvent(eventData);
           return json(req, res, 200, { ok: true });
         }
         case '/api/admin/metrics': {
-          const authHeader = req.headers['authorization'];
-          const bearerKey = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-          const key = bearerKey || params.get('key');
+          // The operator key is accepted only in the Authorization header.
+          // A key in the URL can be kept by hosting access logs, so any
+          // request that carries one is refused, even with a valid header.
+          if ([...url.searchParams.keys()].some((name) => name.toLowerCase() === 'key')) {
+            return json(req, res, 401, { error: 'Unauthorized: Send the operator access key in the Authorization header, not the URL' });
+          }
+          const key = bearerKey(req);
           const metrics = analyticsStore.getMetrics(key);
           if (!metrics.authorized) {
             return json(req, res, 401, { error: 'Unauthorized: Invalid operator access key' });
@@ -461,9 +532,10 @@ export function createApp({
             res.writeHead(405, { ...SECURITY_HEADERS, Allow: 'POST' });
             return res.end();
           }
-          const authHeader = req.headers['authorization'];
-          const bearerKey = authHeader && authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : null;
-          const key = bearerKey || params.get('key');
+          if ([...url.searchParams.keys()].some((name) => name.toLowerCase() === 'key')) {
+            return json(req, res, 401, { error: 'Unauthorized: Send the operator access key in the Authorization header, not the URL' });
+          }
+          const key = bearerKey(req);
           const result = analyticsStore.resetMetrics(key);
           if (!result.ok) {
             return json(req, res, 401, { error: 'Unauthorized: Invalid operator access key' });
@@ -636,7 +708,7 @@ export function createApp({
       res.writeHead(400, SECURITY_HEADERS);
       return res.end();
     }
-    const isPostAllowed = req.method === 'POST' && (url.pathname === '/api/telemetry/event' || url.pathname === '/api/admin/metrics/reset');
+    const isPostAllowed = req.method === 'POST' && (url.pathname === '/api/telemetry/event' || url.pathname === '/api/admin/metrics/reset' || POST_SEARCH_ROUTES.has(url.pathname));
     if (req.method !== 'GET' && req.method !== 'HEAD' && !isPostAllowed) {
       res.writeHead(405, { ...SECURITY_HEADERS, Allow: 'GET, HEAD' });
       return res.end();

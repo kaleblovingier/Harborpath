@@ -345,8 +345,8 @@ export function formatSafetyNetSummaryText(plan, lang = 'en') {
       ? 'PLAN DE ACCESO A RED DE SEGURIDAD Y FQHC - HARBORPATH'
       : 'SAFETY-NET NAVIGATOR & FQHC ACCESS PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Tamaño del hogar' : 'Household Size'}: ${plan.inputs.householdSize}`,

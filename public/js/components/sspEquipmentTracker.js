@@ -273,8 +273,8 @@ export function formatSspEquipmentSummaryText(plan, lang = 'en') {
       ? 'CALCULADORA DE INSUMOS DE REDUCCIÓN DE DAÑOS Y PROGRAMAS SSP - HARBORPATH'
       : 'HARM REDUCTION EQUIPMENT & SYRINGE PROGRAM PLAN - HARBORPATH',
     isEs
-      ? 'Asistencia epímera en memoria | Cero rastreo | Confidencial'
-      : 'In-RAM Ephemeral Decision Support | Zero Tracking | Confidential',
+      ? 'Asistencia epímera en memoria | Respuestas no enviadas | Confidencial'
+      : 'In-RAM Ephemeral Decision Support | Answers Not Sent | Confidential',
     divider,
     '',
     `${isEs ? 'Vía de consumo' : 'Route of Use'}: ${plan.inputs.routeOfUse.toUpperCase()}`,

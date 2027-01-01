@@ -17,7 +17,7 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Privacy Invariant: Zero analytics / zero trackers initialized.
+        // Privacy Invariant: No trackers or third-party analytics initialized. Optional first-party usage stats are off by default and sent only if the user opts in.
 
         Window window = getWindow();
         // Enable edge-to-edge so content can draw under system bars and cutouts,

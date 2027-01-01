@@ -41,14 +41,43 @@ async function getJson(path, params, signal) {
   return body;
 }
 
+/**
+ * POST a JSON body to one of HarborPath's own search endpoints. Locations
+ * (typed ZIP codes or place names, rounded coordinates) and health-service
+ * filters travel in the body, never in the URL, so they are not written to
+ * hosting access logs. The server applies the same validation as for GET.
+ */
+export async function postJson(path, params, signal) {
+  const body = {};
+  for (const [k, v] of Object.entries(params ?? {})) {
+    if (v !== null && v !== undefined && v !== '') body[k] = v;
+  }
+  let res;
+  try {
+    res = await fetch(path, {
+      method: 'POST',
+      signal,
+      cache: 'no-store',
+      headers: { ...jsonHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+  } catch (err) {
+    if (err.name === 'AbortError') throw err;
+    throw new ApiError('You appear to be offline. Check your connection and try again.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new ApiError(data.error || `Request failed (${res.status})`, { status: res.status, fallbackUrl: data.fallbackUrl });
+  return data;
+}
+
 export const round2 = (n) => Math.round(n * 100) / 100;
 export const round = round2;
 
 export const api = {
-  geocode: (q, signal) => getJson('/api/geocode', { q }, signal),
+  geocode: (q, signal) => postJson('/api/geocode', { q }, signal),
   meta: (signal) => getJson('/api/meta', null, signal),
   treatment: ({ lat, lng, radius, kind, codes = [], page }, signal) =>
-    getJson('/api/treatment', {
+    postJson('/api/treatment', {
       lat: round2(lat),
       lng: round2(lng),
       radius,
@@ -57,11 +86,11 @@ export const api = {
       page,
     }, signal),
   healthCenters: ({ lat, lng, radius }, signal) =>
-    getJson('/api/health-centers', { lat: round2(lat), lng: round2(lng), radius }, signal),
+    postJson('/api/health-centers', { lat: round2(lat), lng: round2(lng), radius }, signal),
   nearbySummary: ({ lat, lng, radius } = {}, signal) =>
-    getJson('/api/nearby-summary', { lat: round2(lat), lng: round2(lng), radius }, signal),
+    postJson('/api/nearby-summary', { lat: round2(lat), lng: round2(lng), radius }, signal),
   providers: ({ lat, lng, radius, kind, type, filter }, signal) =>
-    getJson('/api/providers', {
+    postJson('/api/providers', {
       lat: round2(lat),
       lng: round2(lng),
       radius,
@@ -70,17 +99,17 @@ export const api = {
       filter,
     }, signal),
   region: ({ zip, lat, lng } = {}, signal) =>
-    getJson('/api/region', {
+    postJson('/api/region', {
       zip,
       lat: lat === undefined || lat === null ? null : round2(lat),
       lng: lng === undefined || lng === null ? null : round2(lng),
     }, signal),
   states: (signal) => getJson('/api/states', null, signal),
   state: (code, signal) =>
-    getJson('/api/state', { code: typeof code === 'object' && code !== null ? code.code : code }, signal),
-  virtualProviders: ({ state } = {}, signal) => getJson('/api/virtual-providers', { state }, signal),
+    postJson('/api/state', { code: typeof code === 'object' && code !== null ? code.code : code }, signal),
+  virtualProviders: ({ state } = {}, signal) => postJson('/api/virtual-providers', { state }, signal),
   telehealth: ({ state, lat, lng, kind, codes = [], page = 1 } = {}, signal) =>
-    getJson('/api/telehealth', {
+    postJson('/api/telehealth', {
       state,
       lat: lat === undefined || lat === null ? null : round2(lat),
       lng: lng === undefined || lng === null ? null : round2(lng),
