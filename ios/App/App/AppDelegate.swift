@@ -7,7 +7,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     var window: UIWindow?
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Privacy Invariant: Zero tracking SDKs / zero analytics initialized.
+        // Privacy Invariant: No tracking SDKs or third-party analytics initialized. Optional first-party usage stats are off by default and sent only if the user opts in.
         return true
     }
 

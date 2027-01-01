@@ -132,5 +132,5 @@ test('iOS native scaffolding enforces Apple privacy manifest and emergency 3D to
   // Apple Privacy Manifest (mandatory in 2024+)
   const privacyPlist = fs.readFileSync(path.resolve('ios/App/App/PrivacyInfo.xcprivacy'), 'utf8');
   assert.match(privacyPlist, /<key>NSPrivacyTracking<\/key>\s*<false\/>/);
-  assert.match(privacyPlist, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array\/>/);
+  assert.match(privacyPlist, /<key>NSPrivacyCollectedDataTypes<\/key>\s*<array>\s*<dict>\s*<key>NSPrivacyCollectedDataType<\/key>\s*<string>NSPrivacyCollectedDataTypeProductInteraction<\/string>\s*<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<false\/>\s*<key>NSPrivacyCollectedDataTypeTracking<\/key>\s*<false\/>\s*<key>NSPrivacyCollectedDataTypePurposes<\/key>\s*<array>\s*<string>NSPrivacyCollectedDataTypePurposeAnalytics<\/string>\s*<\/array>\s*<\/dict>\s*<\/array>/);
 });
